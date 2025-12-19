@@ -13,32 +13,28 @@ public class SuitableForAttackUnitsFinderImpl implements SuitableForAttackUnitsF
         List<Unit> suitableUnits = new ArrayList<>();
 
         for (List<Unit> row : unitsByRow) {
-            // Проверяем, что ряд не пустой
             if (row == null || row.isEmpty()) {
                 continue;
             }
 
             for (Unit unit : row) {
-                // Проверяем, что юнит жив
                 if (!unit.isAlive()) {
                     continue;
                 }
 
                 boolean isBlocked = false;
 
-                // Определяем направление для проверки блокировки
+                // ИСПРАВЛЕНО: getyCoordinate()
                 if (isLeftArmyTarget) {
-                    // Для левой армии: проверяем, есть ли кто-то справа (с большей Y)
                     isBlocked = row.stream()
                             .anyMatch(other -> other != unit &&
                                     other.isAlive() &&
-                                    other.getY() > unit.getY());
+                                    other.getyCoordinate() > unit.getyCoordinate());
                 } else {
-                    // Для правой армии: проверяем, есть ли кто-то слева (с меньшей Y)
                     isBlocked = row.stream()
                             .anyMatch(other -> other != unit &&
                                     other.isAlive() &&
-                                    other.getY() < unit.getY());
+                                    other.getyCoordinate() < unit.getyCoordinate());
                 }
 
                 if (!isBlocked) {

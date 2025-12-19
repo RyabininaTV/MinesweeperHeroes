@@ -11,12 +11,12 @@ import java.util.List;
 public class SimulateBattleImpl implements SimulateBattle {
     private PrintBattleLog printBattleLog;
 
-    // Конструктор по умолчанию - необходим для загрузки игры через рефлексию
+    // Конструктор по умолчанию - ВАЖНО: добавлен для исправления ошибки NoSuchMethodException
     public SimulateBattleImpl() {
-        this(null); // Передаем null, так как игра сама создаст PrintBattleLog
+        this(null);
     }
 
-    // Основной конструктор с зависимостью
+    // Существующий конструктор с параметром
     public SimulateBattleImpl(PrintBattleLog printBattleLog) {
         this.printBattleLog = printBattleLog;
     }

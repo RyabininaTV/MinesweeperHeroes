@@ -44,15 +44,17 @@ public class UnitTargetPathFinderImpl implements UnitTargetPathFinder {
 
     @Override
     public List<Edge> getTargetPath(Unit attackUnit, Unit targetUnit, List<Unit> existingUnitList) {
-        int startX = attackUnit.getX();
-        int startY = attackUnit.getY();
-        int targetX = targetUnit.getX();
-        int targetY = targetUnit.getY();
+        // ИСПРАВЛЕНО: getxCoordinate() и getyCoordinate()
+        int startX = attackUnit.getxCoordinate();
+        int startY = attackUnit.getyCoordinate();
+        int targetX = targetUnit.getxCoordinate();
+        int targetY = targetUnit.getyCoordinate();
 
         boolean[][] blocked = new boolean[27][21];
         for (Unit unit : existingUnitList) {
             if (unit != attackUnit && unit != targetUnit && unit.isAlive()) {
-                blocked[unit.getX()][unit.getY()] = true;
+                // ИСПРАВЛЕНО
+                blocked[unit.getxCoordinate()][unit.getyCoordinate()] = true;
             }
         }
 

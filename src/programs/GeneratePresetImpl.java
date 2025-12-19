@@ -11,13 +11,12 @@ public class GeneratePresetImpl implements GeneratePreset {
     @Override
     public Army generate(List<Unit> unitList, int maxPoints) {
         if (unitList == null || unitList.isEmpty() || maxPoints <= 0) {
-            return new Army(new ArrayList<>(), 0);
+            return new Army(new ArrayList<>()); // Один параметр
         }
 
         List<Unit> selectedUnits = new ArrayList<>();
         int remainingPoints = maxPoints;
 
-        // Сортируем юниты по эффективности (атака/стоимость)
         List<Unit> sortedUnits = new ArrayList<>(unitList);
         sortedUnits.sort((u1, u2) -> {
             double efficiency1 = calculateEfficiency(u1);
@@ -25,10 +24,8 @@ public class GeneratePresetImpl implements GeneratePreset {
             return Double.compare(efficiency2, efficiency1);
         });
 
-        // Счетчик для каждого типа юнита (макс 11)
         Map<String, Integer> typeCount = new HashMap<>();
 
-        // Пытаемся набрать армию
         for (Unit unit : sortedUnits) {
             String type = unit.getUnitType();
             int currentCount = typeCount.getOrDefault(type, 0);
@@ -40,9 +37,7 @@ public class GeneratePresetImpl implements GeneratePreset {
             }
         }
 
-        // Вторая попытка: если остались очки, пробуем добавить более дешевые юниты
         if (remainingPoints > 0) {
-            // Сортируем по стоимости (от дешевых к дорогим)
             sortedUnits.sort(Comparator.comparingInt(Unit::getCost));
 
             for (Unit unit : sortedUnits) {
@@ -57,8 +52,7 @@ public class GeneratePresetImpl implements GeneratePreset {
             }
         }
 
-        int totalPoints = maxPoints - remainingPoints;
-        return new Army(selectedUnits, totalPoints);
+        return new Army(selectedUnits); // Один параметр
     }
 
     private double calculateEfficiency(Unit unit) {
