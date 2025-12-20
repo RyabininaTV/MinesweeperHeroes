@@ -1,4 +1,4 @@
-package programs;
+
 
 import com.battle.heroes.army.Army;
 import com.battle.heroes.army.Unit;
