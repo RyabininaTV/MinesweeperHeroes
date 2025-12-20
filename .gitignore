@@ -1,0 +1,39 @@
+# Сгенерированные файлы сборки и зависимости
+.gradle/
+build/
+out/
+bin/
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+
+# Папки зависимостей
+heroes_task_lib/
+lib/
+libs/
+dependencies/
+
+# Логи и результаты тестов
+*.log
+logs/
+test-output/
+
+# Файлы IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Файлы операционной системы
+.DS_Store
+Thumbs.db
+.desktop.ini
+
+# Файлы окружения и конфигурации с чувствительными данными
+*.properties
+*.env
+*.keystore
+*.jks
