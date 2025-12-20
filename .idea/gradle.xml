@@ -8,7 +8,9 @@
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
-            <option value="$PROJECT_DIR$/app" />
+            <option value="$PROJECT_DIR$/heroes" />
+            <option value="$PROJECT_DIR$/heroes_task" />
+            <option value="$PROJECT_DIR$/heroes_task_lib" />
           </set>
         </option>
       </GradleProjectSettings>
