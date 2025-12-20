@@ -1,63 +1,50 @@
+package ru.vsu.cs.ryabina.task;
 
-
-import com.battle.heroes.army.Army;
-import com.battle.heroes.army.Unit;
-import com.battle.heroes.army.programs.GeneratePreset;
+import ru.vsu.cs.ryabina.task_lib.*;
 
 import java.util.*;
 
 public class GeneratePresetImpl implements GeneratePreset {
-
     @Override
     public Army generate(List<Unit> unitList, int maxPoints) {
-        if (unitList == null || unitList.isEmpty() || maxPoints <= 0) {
-            return new Army(new ArrayList<>()); // Один параметр
-        }
-
-        List<Unit> selectedUnits = new ArrayList<>();
+        List<Unit> computerUnits = new ArrayList<>();
         int remainingPoints = maxPoints;
+        Map<String, Integer> typeCount = new HashMap<>();
+
+        for (Unit unit : unitList) {
+            typeCount.put(unit.getUnitType(), 0);
+        }
 
         List<Unit> sortedUnits = new ArrayList<>(unitList);
         sortedUnits.sort((u1, u2) -> {
-            double efficiency1 = calculateEfficiency(u1);
-            double efficiency2 = calculateEfficiency(u2);
-            return Double.compare(efficiency2, efficiency1);
+            double score1 = (u1.getBaseAttack() * 2.0 + u1.getHealth()) / u1.getCost();
+            double score2 = (u2.getBaseAttack() * 2.0 + u2.getHealth()) / u2.getCost();
+            return Double.compare(score2, score1);
         });
 
-        Map<String, Integer> typeCount = new HashMap<>();
-
         for (Unit unit : sortedUnits) {
-            String type = unit.getUnitType();
-            int currentCount = typeCount.getOrDefault(type, 0);
+            int maxPerType = 11;
+            int currentCount = typeCount.get(unit.getUnitType());
+            int availableByPoints = remainingPoints / unit.getCost();
+            int availableByLimit = maxPerType - currentCount;
+            int toAdd = Math.min(availableByPoints, availableByLimit);
 
-            if (currentCount < 11 && unit.getCost() <= remainingPoints) {
-                selectedUnits.add(unit);
+            for (int i = 0; i < toAdd; i++) {
+                Unit newUnit = new Unit(
+                        unit.getUnitType() + "_" + UUID.randomUUID().toString().substring(0, 6),
+                        unit.getUnitType(),
+                        unit.getHealth(),
+                        unit.getBaseAttack(),
+                        unit.getCost(),
+                        unit.getAttackType(),
+                        unit.getProgram()
+                );
+                computerUnits.add(newUnit);
                 remainingPoints -= unit.getCost();
-                typeCount.put(type, currentCount + 1);
+                typeCount.put(unit.getUnitType(), currentCount + i + 1);
             }
         }
 
-        if (remainingPoints > 0) {
-            sortedUnits.sort(Comparator.comparingInt(Unit::getCost));
-
-            for (Unit unit : sortedUnits) {
-                String type = unit.getUnitType();
-                int currentCount = typeCount.getOrDefault(type, 0);
-
-                if (currentCount < 11 && unit.getCost() <= remainingPoints) {
-                    selectedUnits.add(unit);
-                    remainingPoints -= unit.getCost();
-                    typeCount.put(type, currentCount + 1);
-                }
-            }
-        }
-
-        return new Army(selectedUnits); // Один параметр
-    }
-
-    private double calculateEfficiency(Unit unit) {
-        if (unit.getCost() == 0) return 0;
-        return (double) unit.getBaseAttack() / unit.getCost() +
-                (double) unit.getHealth() / (unit.getCost() * 10);
+        return new Army(computerUnits);
     }
 }

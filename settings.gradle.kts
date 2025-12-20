@@ -10,5 +10,5 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-rootProject.name = "heroes_student_mephi-42316"
+rootProject.name = "HoMJ"
 include("app")

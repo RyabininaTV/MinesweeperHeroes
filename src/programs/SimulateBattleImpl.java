@@ -1,88 +1,68 @@
+package ru.vsu.cs.ryabina.task;
 
+import ru.vsu.cs.ryabina.task_lib.*;
 
-import com.battle.heroes.army.Army;
-import com.battle.heroes.army.Unit;
-import com.battle.heroes.army.programs.PrintBattleLog;
-import com.battle.heroes.army.programs.SimulateBattle;
-
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class SimulateBattleImpl implements SimulateBattle {
-    private PrintBattleLog printBattleLog;
-
-    // Конструктор по умолчанию - ВАЖНО: добавлен для исправления ошибки NoSuchMethodException
-    public SimulateBattleImpl() {
-        this(null);
-    }
-
-    // Существующий конструктор с параметром
-    public SimulateBattleImpl(PrintBattleLog printBattleLog) {
-        this.printBattleLog = printBattleLog;
-    }
-
     @Override
     public void simulate(Army playerArmy, Army computerArmy) throws InterruptedException {
+        List<Unit> allUnits = new ArrayList<>();
+        allUnits.addAll(playerArmy.getUnits());
+        allUnits.addAll(computerArmy.getUnits());
+
         while (true) {
-            // Проверяем условие окончания битвы
-            if (!hasAliveUnits(playerArmy) || !hasAliveUnits(computerArmy)) {
-                break;
+            List<Unit> currentRoundUnits = new ArrayList<>();
+
+            for (Unit unit : allUnits) {
+                if (unit.isAlive()) {
+                    currentRoundUnits.add(unit);
+                }
             }
 
-            // Собираем все живые юниты из обеих армий
-            List<Unit> allAliveUnits = getAllAliveUnits(playerArmy, computerArmy);
+            currentRoundUnits.sort((u1, u2) -> {
+                if (u2.getBaseAttack() != u1.getBaseAttack()) {
+                    return Integer.compare(u2.getBaseAttack(), u1.getBaseAttack());
+                }
+                return u2.getName().compareTo(u1.getName());
+            });
 
-            // Сортируем по убыванию атаки
-            allAliveUnits.sort((u1, u2) -> Integer.compare(u2.getBaseAttack(), u1.getBaseAttack()));
+            boolean roundHadAttack = false;
 
-            // Каждый юнит совершает ход
-            for (Unit unit : allAliveUnits) {
+            for (Unit unit : currentRoundUnits) {
                 if (!unit.isAlive()) continue;
 
-                // Проверяем условие окончания битвы после каждого действия
-                if (!hasAliveUnits(playerArmy) || !hasAliveUnits(computerArmy)) {
+                Unit target = unit.getProgram().attack();
+                if (target != null && target.isAlive()) {
+                    PrintBattleLog.printBattleLog(unit, target);
+                    roundHadAttack = true;
+                    Thread.sleep(50);
+                }
+
+                boolean playerAlive = false;
+                boolean computerAlive = false;
+
+                for (Unit u : playerArmy.getUnits()) {
+                    if (u.isAlive()) {
+                        playerAlive = true;
+                        break;
+                    }
+                }
+
+                for (Unit u : computerArmy.getUnits()) {
+                    if (u.isAlive()) {
+                        computerAlive = true;
+                        break;
+                    }
+                }
+
+                if (!playerAlive || !computerAlive) {
                     return;
                 }
-
-                // Получаем цель для атаки
-                Unit target = unit.getProgram().attack();
-
-                if (target != null && printBattleLog != null) {
-                    printBattleLog.printBattleLog(unit, target);
-                }
-
-                // Проверяем прерывание потока
-                if (Thread.interrupted()) {
-                    throw new InterruptedException();
-                }
             }
-        }
-    }
 
-    // Вспомогательный метод для проверки наличия живых юнитов
-    private boolean hasAliveUnits(Army army) {
-        for (Unit unit : army.getUnits()) {
-            if (unit.isAlive()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // Вспомогательный метод для получения всех живых юнитов
-    private List<Unit> getAllAliveUnits(Army army1, Army army2) {
-        List<Unit> allAliveUnits = new ArrayList<>();
-
-        addAliveUnitsFromArmy(army1, allAliveUnits);
-        addAliveUnitsFromArmy(army2, allAliveUnits);
-
-        return allAliveUnits;
-    }
-
-    private void addAliveUnitsFromArmy(Army army, List<Unit> resultList) {
-        for (Unit unit : army.getUnits()) {
-            if (unit.isAlive()) {
-                resultList.add(unit);
+            if (!roundHadAttack) {
+                return;
             }
         }
     }

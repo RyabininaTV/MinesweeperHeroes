@@ -1,48 +1,34 @@
+package ru.vsu.cs.ryabina.task;
 
+import ru.vsu.cs.ryabina.task_lib.*;
 
-import com.battle.heroes.army.Unit;
-import com.battle.heroes.army.programs.SuitableForAttackUnitsFinder;
-
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class SuitableForAttackUnitsFinderImpl implements SuitableForAttackUnitsFinder {
-
     @Override
     public List<Unit> getSuitableUnits(List<List<Unit>> unitsByRow, boolean isLeftArmyTarget) {
-        List<Unit> suitableUnits = new ArrayList<>();
+        List<Unit> result = new ArrayList<>();
 
         for (List<Unit> row : unitsByRow) {
-            if (row == null || row.isEmpty()) {
-                continue;
-            }
-
-            for (Unit unit : row) {
-                if (!unit.isAlive()) {
-                    continue;
+            if (isLeftArmyTarget) {
+                for (int i = row.size() - 1; i >= 0; i--) {
+                    Unit unit = row.get(i);
+                    if (unit != null && unit.isAlive()) {
+                        result.add(unit);
+                        break;
+                    }
                 }
-
-                boolean isBlocked = false;
-
-                // ИСПРАВЛЕНО: getyCoordinate()
-                if (isLeftArmyTarget) {
-                    isBlocked = row.stream()
-                            .anyMatch(other -> other != unit &&
-                                    other.isAlive() &&
-                                    other.getyCoordinate() > unit.getyCoordinate());
-                } else {
-                    isBlocked = row.stream()
-                            .anyMatch(other -> other != unit &&
-                                    other.isAlive() &&
-                                    other.getyCoordinate() < unit.getyCoordinate());
-                }
-
-                if (!isBlocked) {
-                    suitableUnits.add(unit);
+            } else {
+                for (int i = 0; i < row.size(); i++) {
+                    Unit unit = row.get(i);
+                    if (unit != null && unit.isAlive()) {
+                        result.add(unit);
+                        break;
+                    }
                 }
             }
         }
 
-        return suitableUnits;
+        return result;
     }
 }

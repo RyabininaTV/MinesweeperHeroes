@@ -1,127 +1,76 @@
+package ru.vsu.cs.ryabina.task;
 
-
-import com.battle.heroes.army.Unit;
-import com.battle.heroes.army.programs.Edge;
-import com.battle.heroes.army.programs.UnitTargetPathFinder;
+import ru.vsu.cs.ryabina.task_lib.*;
 
 import java.util.*;
 
 public class UnitTargetPathFinderImpl implements UnitTargetPathFinder {
-
+    private static final int WIDTH = 27;
+    private static final int HEIGHT = 21;
     private static final int[][] DIRECTIONS = {
-            {0, 1}, {1, 0}, {0, -1}, {-1, 0},
+            {1, 0}, {0, 1}, {-1, 0}, {0, -1},
             {1, 1}, {1, -1}, {-1, 1}, {-1, -1}
     };
 
-    private static class Node implements Comparable<Node> {
-        int x, y;
-        double g, h, f;
-        Node parent;
-
-        Node(int x, int y) {
-            this.x = x;
-            this.y = y;
-        }
-
-        @Override
-        public int compareTo(Node other) {
-            return Double.compare(this.f, other.f);
-        }
-
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) return true;
-            if (obj == null || getClass() != obj.getClass()) return false;
-            Node node = (Node) obj;
-            return x == node.x && y == node.y;
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(x, y);
-        }
-    }
-
     @Override
     public List<Edge> getTargetPath(Unit attackUnit, Unit targetUnit, List<Unit> existingUnitList) {
-        // ИСПРАВЛЕНО: getxCoordinate() и getyCoordinate()
-        int startX = attackUnit.getxCoordinate();
-        int startY = attackUnit.getyCoordinate();
-        int targetX = targetUnit.getxCoordinate();
-        int targetY = targetUnit.getyCoordinate();
-
-        boolean[][] blocked = new boolean[27][21];
+        boolean[][] blocked = new boolean[WIDTH][HEIGHT];
         for (Unit unit : existingUnitList) {
-            if (unit != attackUnit && unit != targetUnit && unit.isAlive()) {
-                // ИСПРАВЛЕНО
-                blocked[unit.getxCoordinate()][unit.getyCoordinate()] = true;
+            if (unit.isAlive() && unit != attackUnit) {
+                blocked[unit.getX()][unit.getY()] = true;
             }
         }
 
-        PriorityQueue<Node> openSet = new PriorityQueue<>();
-        Map<String, Node> allNodes = new HashMap<>();
+        int startX = attackUnit.getX();
+        int startY = attackUnit.getY();
+        int targetX = targetUnit.getX();
+        int targetY = targetUnit.getY();
 
-        Node startNode = new Node(startX, startY);
-        startNode.g = 0;
-        startNode.h = heuristic(startX, startY, targetX, targetY);
-        startNode.f = startNode.h;
-        openSet.add(startNode);
-        allNodes.put(startX + "," + startY, startNode);
+        int[][] dist = new int[WIDTH][HEIGHT];
+        for (int[] row : dist) Arrays.fill(row, Integer.MAX_VALUE);
+        dist[startX][startY] = 0;
 
-        while (!openSet.isEmpty()) {
-            Node current = openSet.poll();
+        Edge[][] prev = new Edge[WIDTH][HEIGHT];
+        PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[2]));
+        pq.offer(new int[]{startX, startY, 0});
 
-            if (current.x == targetX && current.y == targetY) {
-                return reconstructPath(current);
-            }
+        while (!pq.isEmpty()) {
+            int[] current = pq.poll();
+            int x = current[0];
+            int y = current[1];
+
+            if (x == targetX && y == targetY) break;
+            if (current[2] > dist[x][y]) continue;
 
             for (int[] dir : DIRECTIONS) {
-                int newX = current.x + dir[0];
-                int newY = current.y + dir[1];
+                int nx = x + dir[0];
+                int ny = y + dir[1];
 
-                if (isValid(newX, newY) && !blocked[newX][newY]) {
-                    String key = newX + "," + newY;
-                    Node neighbor = allNodes.getOrDefault(key, new Node(newX, newY));
-
-                    double tentativeG = current.g + (Math.abs(dir[0]) + Math.abs(dir[1]) == 2 ? 1.414 : 1.0);
-
-                    if (!allNodes.containsKey(key) || tentativeG < neighbor.g) {
-                        neighbor.parent = current;
-                        neighbor.g = tentativeG;
-                        neighbor.h = heuristic(newX, newY, targetX, targetY);
-                        neighbor.f = neighbor.g + neighbor.h;
-
-                        if (!allNodes.containsKey(key)) {
-                            allNodes.put(key, neighbor);
-                            openSet.add(neighbor);
-                        } else {
-                            openSet.remove(neighbor);
-                            openSet.add(neighbor);
-                        }
+                if (nx >= 0 && nx < WIDTH && ny >= 0 && ny < HEIGHT && !blocked[nx][ny]) {
+                    int newDist = dist[x][y] + 1;
+                    if (newDist < dist[nx][ny]) {
+                        dist[nx][ny] = newDist;
+                        prev[nx][ny] = new Edge(x, y);
+                        pq.offer(new int[]{nx, ny, newDist});
                     }
                 }
             }
         }
 
-        return new ArrayList<>();
-    }
-
-    private double heuristic(int x1, int y1, int x2, int y2) {
-        int dx = Math.abs(x1 - x2);
-        int dy = Math.abs(y1 - y2);
-        return Math.sqrt(dx * dx + dy * dy);
-    }
-
-    private boolean isValid(int x, int y) {
-        return x >= 0 && x < 27 && y >= 0 && y < 21;
-    }
-
-    private List<Edge> reconstructPath(Node node) {
-        List<Edge> path = new ArrayList<>();
-        while (node != null) {
-            path.add(0, new Edge(node.x, node.y));
-            node = node.parent;
+        if (dist[targetX][targetY] == Integer.MAX_VALUE) {
+            return new ArrayList<>();
         }
+
+        List<Edge> path = new ArrayList<>();
+        int x = targetX, y = targetY;
+        while (x != startX || y != startY) {
+            path.add(0, new Edge(x, y));
+            Edge p = prev[x][y];
+            x = p.getX();
+            y = p.getY();
+        }
+        path.add(0, new Edge(startX, startY));
+
         return path;
     }
 }
